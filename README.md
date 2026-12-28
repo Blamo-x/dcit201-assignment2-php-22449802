@@ -298,3 +298,161 @@ I would not need to change the checkout() function, the
 PaymentMethod interface or any of the existing payment classes
 because the new class already provides the methods required
 by the checkout function.
+
+## Question 4 — Abstraction (Report Exporters)
+
+This program allows lecturers to export student lab scores in
+two different formats, CSV and Markdown.
+
+The CSV report can be opened using spreadsheet applications,
+while the Markdown report displays the student scores in a
+table on GitHub.
+
+Both exporters follow the same procedure for generating reports
+but format their contents differently.
+
+### Classes, Interface and Trait
+
+- Exportable — An interface that defines the methods required to export a report and obtain its file extension.
+- Timestampable — A trait that provides a method for displaying the date a report was generated.
+- ReportExporter — An abstract class that contains the common properties and procedures for generating reports.
+- CsvExporter — Formats student scores into comma-separated values.
+- MarkdownExporter — Formats student scores into a Markdown table.
+
+The saveReport() function creates an output folder if it does
+not already exist and saves each report using its appropriate
+file extension.
+
+### How to Run
+
+From the main repository folder, run the following commands.
+
+```bash
+cd q4-abstraction
+php index.php
+```
+
+### Program Output
+
+```text
+CSV REPORT
+Name,"Lab 1","Lab 2"
+"Ama Mensah",85,90
+"Kojo Asare",72,78
+"Esi Owusu",88,95
+Records: 3 - Generated on 2026-12-28
+
+MARKDOWN REPORT
+# DCIT 201 Lab Scores
+
+| Name | Lab 1 | Lab 2 |
+| --- | --- | --- |
+| Ama Mensah | 85 | 90 |
+| Kojo Asare | 72 | 78 |
+| Esi Owusu | 88 | 95 |
+
+Records: 3 - Generated on 2026-12-28
+
+SAVED FILES
+output/scores.csv
+output/scores.md
+
+ABSTRACT CLASS TEST
+Cannot instantiate abstract class ReportExporter
+```
+
+### Generated Reports
+
+The following files are automatically generated when the
+program is executed.
+
+- [CSV Report](q4-abstraction/output/scores.csv)
+- [Markdown Report](q4-abstraction/output/scores.md)
+
+### Testing the Abstract Class
+
+I attempted to create an object of the ReportExporter class
+using the following code.
+
+```php
+try {
+    new ReportExporter($title, $date);
+} catch (Error $e) {
+    echo $e->getMessage() . "\n";
+}
+```
+
+The following error was caught and displayed.
+
+```text
+Cannot instantiate abstract class ReportExporter
+```
+
+This occurred because ReportExporter was declared as an
+abstract class. An abstract class cannot be instantiated
+directly.
+
+However, objects of its concrete subclasses, CsvExporter
+and MarkdownExporter, can be created because they provide
+the required method implementations.
+
+### Why is export() final while formatHeader() and formatRow() are abstract?
+
+I declared the export() method final because both types of
+reports should follow the same procedure when being generated.
+
+The program first generates the header, then adds the student
+records and finally adds the footer containing the number of
+records and the date.
+
+Declaring export() final prevents subclasses from overriding
+this procedure.
+
+However, CSV and Markdown reports display information differently.
+
+For example, a CSV report separates values using commas, while
+a Markdown report uses vertical bars to separate the columns
+of a table.
+
+For this reason, formatHeader() and formatRow() were declared
+abstract so that each subclass could provide its own way of
+formatting the header and student records.
+
+### What is the difference between the interface, abstract class and trait?
+
+#### Interface
+
+The Exportable interface specifies the methods that every
+exporter must provide.
+
+These methods are export() and getFileExtension().
+
+This allows the saveReport() function to work with any object
+that implements the Exportable interface.
+
+#### Abstract Class
+
+The ReportExporter abstract class contains the common properties
+and methods shared by both exporters.
+
+It stores the title and date of the report and provides the
+common procedure for generating reports.
+
+It also allows the subclasses to provide their own implementation
+of the formatting methods.
+
+#### Trait
+
+The Timestampable trait contains the stamp() method, which
+returns the date on which a report was generated.
+
+Using a trait allows this method to be reused by other classes
+without having to write the same method again or extend a
+particular parent class.
+
+In this program, the ReportExporter class uses the trait to
+include the timestamp in the report footer.
+
+## Acknowledgements
+
+While working on this assignment, I had AI as a study aid to help me make sense of some concepts and error messages, and some support in putting this README together. 
