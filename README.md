@@ -100,3 +100,114 @@ the necessary checks.
 By making the array private, course scores can only be added
 through the addScore() method, which checks the course code,
 the score range and whether the course has already been added.
+
+## Question 2 — Inheritance (Campus Shop Products)
+
+This program simulates a campus shop that sells different types
+of products such as food items, electronic items and smartphones.
+
+All products have a name, price and stock keeping unit (SKU).
+Each type of product also has additional properties depending
+on its category.
+
+### Class Hierarchy
+
+```text
+Product
+├── FoodItem
+└── ElectronicItem
+    └── SmartPhone
+```
+
+### Classes and Their Functions
+
+- Product — Contains the common properties and methods shared by all products. It also handles discounts.
+- FoodItem — Adds an expiry date and checks whether a food item has expired.
+- ElectronicItem — Adds the warranty period in months.
+- SmartPhone — Extends ElectronicItem and adds the storage capacity in gigabytes.
+
+### How to Run
+
+From the main repository folder, run the following commands.
+
+```bash
+cd q2-inheritance
+php index.php
+```
+
+### Program Output
+
+```text
+PRODUCT SUMMARIES
+Jasmine Rice 5kg (FD-001) - GHS 120.00 | Expiry: 2027-03-15
+Fresh Milk (FD-002) - GHS 25.00 | Expiry: 2026-12-20
+Desk Fan (EL-001) - GHS 350.00 | Warranty: 12 months
+Smartphone (SP-001) - GHS 2500.00 | Warranty: 24 months | Storage: 128 GB
+
+EXPIRY TESTS ON 2026-12-28
+Rice expired: No
+Milk expired: Yes
+
+DISCOUNT TESTS
+Phone SKU: SP-001
+Original price: GHS 2500.00
+After 10% discount: Smartphone (SP-001) - GHS 2250.00 | Warranty: 24 months | Storage: 128 GB
+Discount must be between 0 and 100.
+Price after rejected discount: GHS 2250.00
+
+INHERITANCE TESTS
+SmartPhone is a Product: Yes
+Parent of SmartPhone: ElectronicItem
+Parent of ElectronicItem: Product
+```
+
+### Why can SmartPhone use $this->name but not $this->sku?
+
+The $name property was declared protected in the Product class.
+This means that it can be accessed directly within the Product
+class and its subclasses.
+
+Although SmartPhone extends ElectronicItem, it also inherits
+from Product indirectly through ElectronicItem. This allows
+SmartPhone to access $this->name.
+
+However, the $sku property was declared private in the Product
+class. This means that it can only be accessed directly within
+the Product class itself.
+
+If SmartPhone needs to retrieve its SKU, it can use the public
+getSku() method inherited from Product.
+
+### Testing the final Keyword
+
+I attempted to override the getSku() method in the FoodItem
+class using the following code.
+
+```php
+public function getSku(): string
+{
+    return "FAKE-001";
+}
+```
+
+PHP produced the following fatal error (local file path shortened).
+
+```text
+Fatal error: Cannot override final method Product::getSku() in q2-inheritance\FoodItem.php on line 30
+```
+
+### Explanation
+
+The error occurred because the getSku() method was declared
+final in the Product class.
+
+The final keyword prevents subclasses from overriding a method
+inherited from their parent class.
+
+For example, if FoodItem were allowed to override getSku(),
+it could return a different stock code from the one originally
+assigned to the product. This could cause problems when trying
+to identify products in the shop.
+
+Declaring getSku() as final ensures that all subclasses use
+the same implementation provided by the Product class.
