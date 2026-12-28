@@ -211,3 +211,90 @@ to identify products in the shop.
 
 Declaring getSku() as final ensures that all subclasses use
 the same implementation provided by the Product class.
+
+## Question 3 — Polymorphism (Checkout Payment Methods)
+
+This program simulates an online checkout system that allows
+customers to make payments using mobile money, bank cards,
+cash and bank transfers.
+
+Each payment method has its own way of calculating transaction
+fees. However, all four payment methods use the same checkout
+function.
+
+### Payment Methods and Their Charges
+
+- MobileMoney — Charges 1% of the transaction amount and supports MTN, Telecel and AirtelTigo.
+- CardPayment — Charges 2.5% of the transaction amount and displays only the last four digits of the card number.
+- CashPayment — Does not charge any transaction fee.
+- BankTransfer — Charges a fixed transaction fee of GHS 3.50 regardless of the amount.
+
+### How to Run
+
+From the main repository folder, run the following commands.
+
+```bash
+cd q3-polymorphism
+php index.php
+```
+
+### Program Output
+
+```text
+CHECKOUT TESTS
+Amount: GHS 200.00 | Method: MTN Mobile Money (0241234567) | Fee: GHS 2.00 | Total: GHS 202.00
+Amount: GHS 200.00 | Method: Card ending in 3456 | Fee: GHS 5.00 | Total: GHS 205.00
+Amount: GHS 200.00 | Method: Cash | Fee: GHS 0.00 | Total: GHS 200.00
+Amount: GHS 200.00 | Method: Bank Transfer (Campus Bank) | Fee: GHS 3.50 | Total: GHS 203.50
+
+Total fees: GHS 10.50
+
+INVALID PHONE TEST
+Phone number must be 10 digits starting with 0.
+```
+
+### How does checkout() produce different results although its code never changes?
+
+I implemented polymorphism using the PaymentMethod interface.
+
+The interface contains two methods, getName() and getFee(),
+which every payment class must implement.
+
+Although all the payment classes have the same method names,
+each class provides its own implementation depending on how
+it calculates its transaction fee.
+
+For example, when a customer makes a payment of GHS 200 using
+mobile money, the transaction fee is GHS 2.00. However, when
+the same amount is paid using a bank card, the transaction
+fee is GHS 5.00.
+
+The checkout() function accepts any object that implements
+the PaymentMethod interface.
+
+When checkout() calls getFee(), PHP executes the method
+belonging to the actual payment object passed to the function.
+
+This allows the same checkout() function to produce different
+results without having to check the type of payment using
+if, switch or instanceof.
+
+### How would I add a new payment method such as a gift voucher?
+
+To support a gift voucher, I would create a new class called
+GiftVoucher that implements the PaymentMethod interface.
+
+I would implement the getName() method to return the payment
+method's name and the getFee() method to calculate its
+transaction fee.
+
+For example, if gift vouchers attract no transaction fees,
+the getFee() method would simply return 0.
+
+I would then include the new class file in index.php and add
+a GiftVoucher object to the existing payment methods array.
+
+I would not need to change the checkout() function, the
+PaymentMethod interface or any of the existing payment classes
+because the new class already provides the methods required
+by the checkout function.
